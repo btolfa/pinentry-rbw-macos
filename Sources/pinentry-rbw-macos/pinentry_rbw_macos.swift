@@ -1110,7 +1110,6 @@ private final class PinentryServer {
     }
 
     private func handleGetPin() throws {
-        let prompt = state.description.isEmpty ? state.prompt : state.description
         let cachePolicy = passwordCachePolicy(for: state)
         logger.write("handle GETPIN promptBytes=\(state.prompt.utf8.count) cachePolicy=\(cachePolicy)")
         defer { state.consumeTransientError() }
@@ -1124,6 +1123,8 @@ private final class PinentryServer {
             return
         case .refreshAfterPrompt:
             logger.write("GETPIN prior error present; collecting replacement master password")
+            // rbw rejected the cached password: drop it so a cancelled retry does not leave it for the next unlock
+            try? keychain.deletePassword()
             let password = try readPasswordInteractively(state: state)
             updateCacheBestEffort(password)
             writeData(password)
@@ -1133,7 +1134,8 @@ private final class PinentryServer {
             break
         }
 
-        switch keychain.fetchAuthorizedPassword(prompt: prompt, timeoutSeconds: invocation.timeoutSeconds) {
+        // Fixed reason: SETDESC is caller-controlled and would let any local process phish Touch ID
+        switch keychain.fetchAuthorizedPassword(prompt: localizer.text(.touchIDReason(account: config.account)), timeoutSeconds: invocation.timeoutSeconds) {
         case .success(let password):
             logger.write("GETPIN success from keychain")
             writeData(password)

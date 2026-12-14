@@ -21,6 +21,7 @@ enum LocalizedMessage: Equatable, Sendable {
     case cleared(account: String, service: String)
     case help
     case loginPasswordFallback
+    case touchIDReason(account: String)
     case sshPasswordGUIUnavailable
     case cannotLaunchOsaScript(detail: String)
     case guiPasswordFailed
@@ -172,6 +173,8 @@ struct Localizer: Equatable, Sendable {
             return Self.englishHelp
         case .loginPasswordFallback:
             return "Enter Login Password"
+        case .touchIDReason(let account):
+            return "reveal the rbw master password for \(account)"
         case .sshPasswordGUIUnavailable:
             return "This is an SSH session; skipping the graphical password dialog."
         case .cannotLaunchOsaScript(let detail):
@@ -265,6 +268,8 @@ struct Localizer: Equatable, Sendable {
             return Self.simplifiedChineseHelp
         case .loginPasswordFallback:
             return "输入登录密码"
+        case .touchIDReason(let account):
+            return "读取 \(account) 的 rbw 主密码"
         case .sshPasswordGUIUnavailable:
             return "当前是 SSH 会话，跳过图形密码框。"
         case .cannotLaunchOsaScript(let detail):

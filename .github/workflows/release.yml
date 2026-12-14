@@ -132,7 +132,12 @@ jobs:
         run: swift test
 
       - name: Build release binary
-        run: swift build -c release
+        shell: bash
+        run: |
+          set -euo pipefail
+          swift build -c release
+          # hardened runtime: blocks DYLD_INSERT_LIBRARIES into the binary the Keychain item trusts
+          codesign --force -s - -o runtime "$(swift build -c release --show-bin-path)/$BINARY_NAME"
 
       - name: Run TTY integration tests
         shell: bash

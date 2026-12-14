@@ -109,6 +109,8 @@ Build from source locally:
 ```bash
 cd pinentry-rbw-macos
 swift build -c release
+# hardened runtime: without it DYLD_INSERT_LIBRARIES can inject into the trusted binary and read the Keychain item silently
+codesign --force -s - -o runtime .build/release/pinentry-rbw-macos
 ```
 
 Binary path:
